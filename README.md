@@ -22,7 +22,7 @@ canvas{width:100%;height:100%;display:block}
 </style>
 </head>
 <body>
-<div class="sim">SIMULACIÓN · SORTEO EXTRA</div>
+<div class="sim"></div>
 <h1>Gran Sorteo Extra</h1>
 <div class="datos">
   <div class="dato"><small>FECHA SORTEO</small><b id="vFecha">04/12/2026</b></div>
