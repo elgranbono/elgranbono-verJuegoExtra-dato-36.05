@@ -87,6 +87,12 @@ canvas{width:100%;height:100%;display:block}
 //           - Vacío ''    -> sale el bombo girando.
 //           Ejemplo: numero:'53655'
 //
+//  numeroDia : el DÍA al que pertenece ese número, con formato dd/mm/aaaa.
+//           Cuando llega el cambio de día, el número se quita solo y vuelve la
+//           pantalla principal (el bombo). Si lo dejas vacío '', el número se
+//           queda hasta que tú lo borres.
+//           Ejemplo: numero:'53655', numeroDia:'12/12/2026'
+//
 //  premio : AQUÍ SE CAMBIA EL PREMIO. Escribe lo que quieras que se vea.
 //           Ejemplo: premio:'5000'   o   premio:'$5,000 pesos'
 //
@@ -98,21 +104,33 @@ canvas{width:100%;height:100%;display:block}
 //           Ejemplo: fecha:'viernes, 11 de diciembre de 2026'
 //
 var CONFIG={
-  numero:'12345',          // <-- NÚMERO GANADOR
+  numero:'',          // <-- NÚMERO GANADOR
+  numeroDia:'',       // <-- DÍA DEL NÚMERO (dd/mm/aaaa). Se quita solo al cambiar el día
   premio:'1000',      // <-- PREMIO
   hora:'16:00',       // <-- HORA DEL SORTEO
   fecha:''            // <-- FECHA (vacía = automática)
 };
 
+// ----------------------------------------------------------------
+//  BASE_DATOS : aquí va el link de tu Firebase Realtime Database.
+//  Con esto la página lee el número que mandes desde la app, y
+//  ya no tienes que entrar a GitHub para cambiarlo.
+//  Ejemplo: var BASE_DATOS='https://mi-proyecto-default-rtdb.firebaseio.com';
+//  Si lo dejas vacío '', la página usa solo los datos de arriba.
+// ----------------------------------------------------------------
+var BASE_DATOS='';
+
 // ---------------- Ajustes opcionales ----------------
-var HORA_CAMBIO=12;   // hora a la que la fecha automática cambia al día nuevo (12 = mediodía, 0 = medianoche)
+var HORA_CAMBIO=0;    // hora (0 a 23) a la que cambia al día nuevo: 0 = medianoche (12:00 a. m.), 12 = mediodía (12:00 p. m.)
 var DIGITOS=5;        // cuántas casillas tiene el número ganador
+var SEGUNDOS_REVISAR=10;   // cada cuántos segundos la página revisa si hay número nuevo
 // ======================================================
 
 (function(){
   var q=new URLSearchParams(location.search);
+  var manual=false;   // si el link trae ?numero=, se respeta y no se consulta la base
   ['fecha','hora','premio','numero'].forEach(function(k){
-    var v=q.get(k);if(v){CONFIG[k]=v.slice(0,30);}
+    var v=q.get(k);if(v){CONFIG[k]=v.slice(0,30);if(k==='numero'){manual=true;}}
   });
   function dos(n){return n<10?'0'+n:''+n;}
   function fechaBase(){
@@ -126,52 +144,78 @@ var DIGITOS=5;        // cuántas casillas tiene el número ganador
     var hh=parseInt(m[1],10),suf=hh>=12?'p. m.':'a. m.',h12=hh%12||12;
     return dos(h12)+':'+m[2]+':00 '+suf;
   }
+  function poner(id,t){document.getElementById(id).textContent=t;}
 
-  // Número ganador: si hay, se muestra la pantalla de resultado; si no, el bombo
-  var digs=String(CONFIG.numero||'').replace(/\D/g,'').slice(0,DIGITOS);
-  var conRes=digs.length>0;
-  if(conRes){
-    digs=digs.padStart(DIGITOS,'0');
-    var cont=document.getElementById('vNumero');
-    digs.split('').forEach(function(ch){
-      var s=document.createElement('span');s.textContent=ch;cont.appendChild(s);
-    });
-    document.body.classList.add('con-resultado');
-  }
-
-  function pintar(){
+  var cont=document.getElementById('vNumero'),ultimo=null;
+  function render(){
     var d=fechaBase();
+    var vigente=true;
+    var md=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(CONFIG.numeroDia||'').trim());
+    if(md){vigente=(+md[1]===d.getDate()&&+md[2]===d.getMonth()+1&&+md[3]===d.getFullYear());}
+    var digs=vigente?String(CONFIG.numero||'').replace(/\D/g,'').slice(0,DIGITOS):'';
+    var conRes=digs.length>0;
+    if(conRes){digs=digs.padStart(DIGITOS,'0');}
+    var clave=conRes?digs:'';
+    if(clave!==ultimo){
+      cont.innerHTML='';
+      if(conRes){digs.split('').forEach(function(ch){var s=document.createElement('span');s.textContent=ch;cont.appendChild(s);});}
+      ultimo=clave;
+    }
+    document.body.classList.toggle('con-resultado',conRes);
     var corta=dos(d.getDate())+'/'+dos(d.getMonth()+1)+'/'+d.getFullYear();
     var larga=d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-    document.getElementById('vFecha').textContent=CONFIG.fecha||(conRes?larga:corta);
-    document.getElementById('rFecha').textContent=CONFIG.fecha||larga;
+    poner('vFecha',CONFIG.fecha||(conRes?larga:corta));
+    poner('rFecha',CONFIG.fecha||larga);
+    poner('vHora',conRes?horaTexto(CONFIG.hora):CONFIG.hora);
+    poner('rHora',horaTexto(CONFIG.hora));
+    poner('vPremio',CONFIG.premio);
+    poner('rPremio',CONFIG.premio);
   }
-  var hora=conRes?horaTexto(CONFIG.hora):CONFIG.hora;
-  ['vHora','rHora'].forEach(function(id){document.getElementById(id).textContent=id==='rHora'?horaTexto(CONFIG.hora):hora;});
-  ['vPremio','rPremio'].forEach(function(id){document.getElementById(id).textContent=CONFIG.premio;});
-  pintar();
-  setInterval(pintar,30000);   // revisa cada 30 s para cambiar solo al llegar la hora
+  render();
+  setInterval(render,30000);   // revisa cada 30 s para cambiar la fecha sola al llegar la hora
 
+  // Leer el número que manda la app (Firebase Realtime Database)
+  if(BASE_DATOS&&!manual){
+    var url=BASE_DATOS.replace(/\/+$/,'')+'/sorteo.json';
+    var leer=function(){
+      fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+        if(!d||typeof d!=='object'){return;}
+        CONFIG.numero=d.numero!=null?String(d.numero).slice(0,30):'';
+        CONFIG.numeroDia=d.dia!=null?String(d.dia).slice(0,30):'';
+        ['premio','hora','fecha'].forEach(function(k){
+          if(d[k]!=null){CONFIG[k]=String(d[k]).slice(0,30);}
+        });
+        render();
+      }).catch(function(){});
+    };
+    leer();
+    setInterval(leer,SEGUNDOS_REVISAR*1000);
+  }
 })();
 </script>
 <script>
 (function(){
-  if(document.body.classList.contains('con-resultado')){return;}   // con resultado, el bombo no se anima
   var cv=document.getElementById('c'),ctx=cv.getContext('2d');
-  var S=0,R=0,balls=[],N=46,dpr=Math.min(window.devicePixelRatio||1,2);
+  var S=0,R=0,balls=[],N=46,ready=false,dpr=Math.min(window.devicePixelRatio||1,2);
   function size(){
-    var r=cv.getBoundingClientRect();S=r.width;
+    var w=cv.getBoundingClientRect().width;
+    if(!w){return false;}   // el bombo está oculto (se está mostrando el resultado)
+    var o=S;S=w;
     cv.width=S*dpr;cv.height=S*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
     R=S/2-6;
+    if(ready&&o){var k=S/o;balls.forEach(function(b){b.x*=k;b.y*=k;b.vx*=k;b.vy*=k;});}
+    return true;
   }
-  size();
   var br=function(){return S*0.036};
-  for(var i=0;i<N;i++){
-    var a=Math.random()*Math.PI*2,d=Math.random()*(R-br()*2);
-    var v=S*(0.004+Math.random()*0.004),t=Math.random()*Math.PI*2;
-    balls.push({x:S/2+Math.cos(a)*d,y:S/2+Math.sin(a)*d,vx:Math.cos(t)*v,vy:Math.sin(t)*v,n:Math.floor(Math.random()*10)});
+  function init(){
+    if(!size()){return false;}
+    for(var i=0;i<N;i++){
+      var a=Math.random()*Math.PI*2,d=Math.random()*(R-br()*2);
+      var v=S*(0.004+Math.random()*0.004),t=Math.random()*Math.PI*2;
+      balls.push({x:S/2+Math.cos(a)*d,y:S/2+Math.sin(a)*d,vx:Math.cos(t)*v,vy:Math.sin(t)*v,n:Math.floor(Math.random()*10)});
+    }
+    ready=true;return true;
   }
-  window.addEventListener('resize',function(){var o=S;size();var k=S/o;balls.forEach(function(b){b.x*=k;b.y*=k;b.vx*=k;b.vy*=k;});});
   function step(){
     var r=br(),cx=S/2,cy=S/2;
     balls.forEach(function(b){
@@ -213,7 +257,16 @@ var DIGITOS=5;        // cuántas casillas tiene el número ganador
     hl.addColorStop(0,'rgba(255,255,255,.22)');hl.addColorStop(1,'rgba(255,255,255,0)');
     ctx.beginPath();ctx.arc(cx,cy,R-2,0,7);ctx.fillStyle=hl;ctx.fill();
   }
-  function loop(){step();draw();requestAnimationFrame(loop);}
+  function loop(){
+    if(!ready){
+      if(!init()){requestAnimationFrame(loop);return;}
+    }else{
+      var w=cv.getBoundingClientRect().width;
+      if(!w){requestAnimationFrame(loop);return;}          // oculto: espera
+      if(Math.abs(w-S)>1){size();}                          // cambió de tamaño
+    }
+    step();draw();requestAnimationFrame(loop);
+  }
   loop();
 })();
 </script>
