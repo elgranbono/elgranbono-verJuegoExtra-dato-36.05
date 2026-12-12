@@ -9,16 +9,34 @@
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1b1b33 0%,var(--bg) 60%);color:var(--text);font-family:"Roboto","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:20px 16px 32px}
-.sim{background:linear-gradient(90deg,#ffd21a,#ffab00);color:#1a1500;font-weight:700;font-size:13px;letter-spacing:.06em;padding:8px 18px;border-radius:999px}
+.sim{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,#ffd21a,#ffab00);color:#1a1500;font-weight:700;font-size:13px;letter-spacing:.06em;padding:8px 18px;border-radius:999px}
+.sim::before{content:"";width:8px;height:8px;border-radius:50%;background:#3a2a00;opacity:.75}
 h1{margin:18px 0 22px;font-size:clamp(30px,7vw,48px);color:var(--gold-soft);text-align:center;text-shadow:0 0 28px rgba(255,210,26,.35)}
-.datos{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%;max-width:680px}
-.dato{flex:1 1 150px;max-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 12px;text-align:center}
-.dato.premio{background:#2b2316;flex-basis:100%;max-width:220px}
+
+.datos{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:460px}
+.dato{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 12px;text-align:center}
+.dato.fecha{grid-column:1/-1}
+.dato.premio{background:#2b2316;border-color:rgba(255,210,26,.35)}
 .dato small{display:block;color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.12em;margin-bottom:6px}
-.dato b{font-size:22px}
+.dato b{font-size:clamp(15px,4.6vw,20px)}
+
+/* Resultado oficial */
+.resultado{display:none;width:100%;max-width:460px;margin-top:20px;padding:26px 18px 22px;text-align:center;border:1px solid rgba(255,210,26,.5);border-radius:28px;background:linear-gradient(180deg,#2b2316 0%,#14111a 100%);box-shadow:0 0 40px rgba(255,210,26,.12)}
+body.con-resultado .resultado{display:block}
+body.con-resultado .bombo{display:none}
+.chip{display:inline-block;background:linear-gradient(90deg,#ffd21a,#ffab00);color:#1a1500;font-weight:700;font-size:13px;letter-spacing:.16em;padding:9px 22px;border-radius:999px}
+.numero{display:flex;justify-content:center;gap:clamp(6px,2vw,12px);margin:26px 0 22px}
+.numero span{width:clamp(40px,13vw,58px);aspect-ratio:.78;display:grid;place-items:center;border-radius:12px;background:linear-gradient(180deg,#fffbe6 0%,#ffe066 55%,#ffc400 100%);color:#1a1500;font-weight:800;font-size:clamp(26px,8.5vw,40px);box-shadow:0 0 24px rgba(255,210,26,.45),0 6px 14px rgba(0,0,0,.4)}
+.resultado .etq{display:block;color:var(--muted);font-size:12px;letter-spacing:.08em;margin-bottom:4px}
+.resultado strong{color:var(--gold);font-size:clamp(15px,4.6vw,19px)}
+.meta2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.confirm{margin:22px 0 0;font-size:clamp(17px,5vw,21px);font-weight:700;color:var(--text)}
+
 .bombo{position:relative;margin-top:28px;width:min(86vw,420px);aspect-ratio:1}
 canvas{width:100%;height:100%;display:block}
-.nota{margin-top:18px;color:var(--muted);font-size:13px;text-align:center;max-width:380px}
+
+.leyenda{margin:26px 0 0;padding-top:14px;width:100%;max-width:460px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.5;text-align:center}
+.leyenda b{color:var(--gold);letter-spacing:.08em}
 
 /* Botón de bocina (arriba a la derecha) */
 .sonido{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--line);background:rgba(43,35,22,.92);color:var(--gold-soft);display:grid;place-items:center;cursor:pointer;z-index:10;-webkit-tap-highlight-color:transparent}
@@ -38,39 +56,85 @@ canvas{width:100%;height:100%;display:block}
     <path class="tacha" d="M4 4l16 16"/>
   </svg>
 </button>
+
 <div class="sim">SORTEO EXTRA EN VIVO</div>
 <h1>Gran Sorteo Extra</h1>
+
 <div class="datos">
-  <div class="dato"><small>FECHA SORTEO</small><b id="vFecha">--/--/----</b></div>
-  <div class="dato"><small>HORA SORTEO</small><b id="vHora">16:00</b></div>
-  <div class="dato premio"><small>PREMIO</small><b id="vPremio">1000</b></div>
+  <div class="dato fecha"><small>FECHA SORTEO</small><b id="vFecha">--</b></div>
+  <div class="dato"><small>HORA SORTEO</small><b id="vHora">--</b></div>
+  <div class="dato premio"><small>PREMIO</small><b id="vPremio">--</b></div>
 </div>
+
+<section class="resultado" id="resultado">
+  <div class="chip">RESULTADO OFICIAL</div>
+  <div class="numero" id="vNumero"></div>
+  <div><span class="etq">FECHA</span><strong id="rFecha">--</strong></div>
+  <div class="meta2">
+    <div><span class="etq">HORA</span><strong id="rHora">--</strong></div>
+    <div><span class="etq">PREMIO</span><strong id="rPremio">--</strong></div>
+  </div>
+  <p class="confirm">¡Número ganador confirmado!</p>
+</section>
+
 <div class="bombo"><canvas id="c" aria-label="Bolitas girando dentro del bombo"></canvas></div>
-<p class="nota"></p>
+
+<p class="leyenda" id="leyenda"></p>
+
 <script>
-// >>> CONFIGURA AQUÍ los datos del sorteo
-// La fecha se pone sola. HORA_CAMBIO = hora (0 a 23) a la que cambia al día nuevo (12 = mediodía, 0 = medianoche).
+// >>> CONFIGURA AQUÍ
+// numero : el número del día (déjalo vacío '' para mostrar el bombo girando).
+//          También se puede poner desde el link: ?numero=53655
+// hora   : hora del sorteo en formato 24 h (16:00 = 04:00:00 p. m.)
+// HORA_CAMBIO : hora a la que la fecha cambia sola al día nuevo (12 = mediodía, 0 = medianoche)
 var HORA_CAMBIO=12;
-var CONFIG={hora:'16:00',premio:'1000'};
+var DIGITOS=5;
+var CONFIG={numero:'',hora:'16:00',premio:'1000'};
+var LEYENDA='Proyecto escolar de simulación de números aleatorios para análisis estadístico. No es un sorteo real ni se entrega ningún premio.';
+
 (function(){
   var q=new URLSearchParams(location.search);
-  ['fecha','hora','premio'].forEach(function(k){
+  ['fecha','hora','premio','numero'].forEach(function(k){
     var v=q.get(k);if(v){CONFIG[k]=v.slice(0,30);}
   });
   function dos(n){return n<10?'0'+n:''+n;}
   function fechaDelDia(){
     var d=new Date();
     if(d.getHours()<HORA_CAMBIO){d.setDate(d.getDate()-1);}
-    return dos(d.getDate())+'/'+dos(d.getMonth()+1)+'/'+d.getFullYear();
+    return d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  }
+  function horaTexto(h){
+    var m=/^(\d{1,2}):(\d{2})/.exec(h);
+    if(!m){return h;}
+    var hh=parseInt(m[1],10),suf=hh>=12?'p. m.':'a. m.',h12=hh%12||12;
+    return dos(h12)+':'+m[2]+':00 '+suf;
   }
   function pintar(){
-    document.getElementById('vFecha').textContent=CONFIG.fecha||fechaDelDia();
+    var f=CONFIG.fecha||fechaDelDia();
+    document.getElementById('vFecha').textContent=f;
+    document.getElementById('rFecha').textContent=f;
   }
-  document.getElementById('vHora').textContent=CONFIG.hora;
-  document.getElementById('vPremio').textContent=CONFIG.premio;
+  var hora=horaTexto(CONFIG.hora);
+  ['vHora','rHora'].forEach(function(id){document.getElementById(id).textContent=hora;});
+  ['vPremio','rPremio'].forEach(function(id){document.getElementById(id).textContent=CONFIG.premio;});
   pintar();
   setInterval(pintar,30000);   // revisa cada 30 s para cambiar solo al llegar la hora
+
+  // Número ganador
+  var digs=String(CONFIG.numero||'').replace(/\D/g,'').slice(0,DIGITOS);
+  if(digs.length){
+    digs=digs.padStart(DIGITOS,'0');
+    var cont=document.getElementById('vNumero');
+    digs.split('').forEach(function(ch){
+      var s=document.createElement('span');s.textContent=ch;cont.appendChild(s);
+    });
+    document.body.classList.add('con-resultado');
+  }
+
+  document.getElementById('leyenda').innerHTML='<b>PROYECTO</b><br>'+LEYENDA.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 })();
+</script>
+<script>
 (function(){
   var b=document.getElementById('btnSonido');
   b.addEventListener('click',function(){
@@ -82,9 +146,9 @@ var CONFIG={hora:'16:00',premio:'1000'};
 </script>
 <script>
 (function(){
+  if(document.body.classList.contains('con-resultado')){return;}   // con resultado, el bombo no se anima
   var cv=document.getElementById('c'),ctx=cv.getContext('2d');
   var S=0,R=0,balls=[],N=46,dpr=Math.min(window.devicePixelRatio||1,2);
-  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function size(){
     var r=cv.getBoundingClientRect();S=r.width;
     cv.width=S*dpr;cv.height=S*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -101,10 +165,6 @@ var CONFIG={hora:'16:00',premio:'1000'};
   function step(){
     var r=br(),cx=S/2,cy=S/2;
     balls.forEach(function(b){
-      var sx=b.x-cx,sy=b.y-cy,sd=Math.hypot(sx,sy)||1;
-         // empuje en círculo: hace que den vueltas
-      
-      
       var sp=Math.hypot(b.vx,b.vy),max=S*0.006;
       if(sp>0){b.vx*=max/sp;b.vy*=max/sp;}   // velocidad constante, como protector de pantalla
       b.x+=b.vx;b.y+=b.vy;
@@ -113,7 +173,6 @@ var CONFIG={hora:'16:00',premio:'1000'};
         var nx=dx/dist,ny=dy/dist,dot=b.vx*nx+b.vy*ny;
         b.vx-=2*dot*nx;b.vy-=2*dot*ny;
         b.x=cx+nx*(R-r);b.y=cy+ny*(R-r);
-        
       }
     });
     for(var i=0;i<N;i++)for(var j=i+1;j<N;j++){
@@ -138,14 +197,14 @@ var CONFIG={hora:'16:00',premio:'1000'};
       bg.addColorStop(0,'#ffcf6b');bg.addColorStop(.5,'#f28a14');bg.addColorStop(1,'#9a4a05');
       ctx.beginPath();ctx.arc(b.x,b.y,r,0,7);ctx.fillStyle=bg;ctx.fill();
       ctx.fillStyle='#2a1500';ctx.font='700 '+Math.round(r*1.1)+'px Roboto,Segoe UI,sans-serif';
-      ctx.save();ctx.translate(b.x,b.y+r*.05);ctx.rotate(b.rot||0);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.n,0,0);ctx.restore();
+      ctx.save();ctx.translate(b.x,b.y+r*.05);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.n,0,0);ctx.restore();
     });
     var hl=ctx.createRadialGradient(cx-R*.3,cy-R*.4,R*.05,cx-R*.3,cy-R*.4,R*.55);
     hl.addColorStop(0,'rgba(255,255,255,.22)');hl.addColorStop(1,'rgba(255,255,255,0)');
     ctx.beginPath();ctx.arc(cx,cy,R-2,0,7);ctx.fillStyle=hl;ctx.fill();
   }
   function loop(){step();draw();requestAnimationFrame(loop);}
-  loop();   // siempre animado, aunque el celular tenga activado "reducir animaciones"
+  loop();
 })();
 </script>
 </body>
