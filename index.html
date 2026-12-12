@@ -43,21 +43,23 @@ canvas{width:100%;height:100%;display:block}
 .leyenda b{color:var(--gold);letter-spacing:.08em}
 
 /* Botón de bocina (arriba a la derecha) */
-.sonido{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--line);background:rgba(43,35,22,.92);color:var(--gold-soft);display:grid;place-items:center;cursor:pointer;z-index:10;-webkit-tap-highlight-color:transparent}
-.sonido svg{width:24px;height:24px}
-.sonido .ondas{display:none}
+.sonido{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:56px;height:56px;padding:0;border-radius:50%;border:0;background:rgba(62,52,22,.92);display:grid;place-items:center;cursor:pointer;z-index:10;-webkit-tap-highlight-color:transparent}
+.sonido svg{width:34px;height:34px}
+.sonido .aro{fill:#3b3b3d;stroke:#e5483b;stroke-width:2.4}
 .sonido .tacha{display:block}
-.sonido.activo .ondas{display:block}
+.sonido .ondas{display:none}
+.sonido.activo .aro{stroke:#6e6e72}
 .sonido.activo .tacha{display:none}
-.sonido:not(.activo){color:#ff6b6b}
+.sonido.activo .ondas{display:block}
 </style>
 </head>
 <body>
 <button id="btnSonido" class="sonido" type="button" aria-label="Activar sonido" aria-pressed="false">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/>
-    <g class="ondas"><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></g>
-    <path class="tacha" d="M4 4l16 16"/>
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <circle class="aro" cx="16" cy="16" r="13"/>
+    <path d="M9.5 13.4v5.2h3.3l4.4 3.5V9.9l-4.4 3.5H9.5z" fill="#f2f2f2"/>
+    <g class="ondas" fill="none" stroke="#f2f2f2" stroke-width="1.8" stroke-linecap="round"><path d="M20.2 12.8a4.6 4.6 0 0 1 0 6.4"/><path d="M22.6 10.4a8 8 0 0 1 0 11.2"/></g>
+    <path class="tacha" d="M7.6 7.6L24.4 24.4" stroke="#e5483b" stroke-width="2.4" stroke-linecap="round"/>
   </svg>
 </button>
 
@@ -86,15 +88,37 @@ canvas{width:100%;height:100%;display:block}
 <p class="leyenda" id="leyenda"></p>
 
 <script>
-// >>> CONFIGURA AQUÍ
-// numero : el número del día (déjalo vacío '' para mostrar el bombo girando).
-//          También se puede poner desde el link: ?numero=53655
-// hora   : hora del sorteo en formato 24 h (16:00 = 04:00:00 p. m.)
-// HORA_CAMBIO : hora a la que la fecha cambia sola al día nuevo (12 = mediodía, 0 = medianoche)
-var HORA_CAMBIO=12;
-var DIGITOS=5;
-var CONFIG={numero:'',hora:'16:00',premio:'1000'};
-var LEYENDA='Proyecto escolar de simulación de números aleatorios para análisis estadístico. No es un sorteo real ni se entrega ningún premio.';
+// ================================================================
+//  ZONA PARA EDITAR  -  cambia SOLO lo que está entre comillas ' '
+// ================================================================
+//
+//  numero : AQUÍ VA EL NÚMERO GANADOR (hasta 5 dígitos).
+//           - Con número  -> sale la pantalla "RESULTADO OFICIAL".
+//           - Vacío ''    -> sale el bombo girando.
+//           Ejemplo: numero:'53655'
+//
+//  premio : AQUÍ SE CAMBIA EL PREMIO. Escribe lo que quieras que se vea.
+//           Ejemplo: premio:'5000'   o   premio:'$5,000 pesos'
+//
+//  hora   : hora del sorteo en formato 24 h. '16:00' se ve como 04:00:00 p. m.
+//           Ejemplo: hora:'18:30'
+//
+//  fecha  : déjala vacía '' y se pone sola (cambia a las 12 pm).
+//           Solo si quieres fijarla a mano, escribe el texto.
+//           Ejemplo: fecha:'viernes, 11 de diciembre de 2026'
+//
+var CONFIG={
+  numero:'',          // <-- NÚMERO GANADOR
+  premio:'1000',      // <-- PREMIO
+  hora:'16:00',       // <-- HORA DEL SORTEO
+  fecha:''            // <-- FECHA (vacía = automática)
+};
+
+// ---------------- Ajustes opcionales ----------------
+var HORA_CAMBIO=12;   // hora a la que la fecha automática cambia al día nuevo (12 = mediodía, 0 = medianoche)
+var DIGITOS=5;        // cuántas casillas tiene el número ganador
+var LEYENDA='Proyecto escolar de simulación de números aleatorios para análisis estadístico. No es un sorteo real ni se entrega ningún premio.';   // texto de abajo
+// ======================================================
 
 (function(){
   var q=new URLSearchParams(location.search);
