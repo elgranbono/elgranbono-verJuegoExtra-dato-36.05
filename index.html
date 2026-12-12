@@ -13,12 +13,16 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1b1
 .sim::before{content:"";width:8px;height:8px;border-radius:50%;background:#3a2a00;opacity:.75}
 h1{margin:18px 0 22px;font-size:clamp(30px,7vw,48px);color:var(--gold-soft);text-align:center;text-shadow:0 0 28px rgba(255,210,26,.35)}
 
-.datos{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:460px}
-.dato{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 12px;text-align:center}
-.dato.fecha{grid-column:1/-1}
-.dato.premio{background:#2b2316;border-color:rgba(255,210,26,.35)}
+.datos{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%;max-width:680px}
+.dato{flex:1 1 150px;max-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 12px;text-align:center}
+.dato.premio{background:#2b2316;border-color:rgba(255,210,26,.35);flex-basis:100%;max-width:220px}
 .dato small{display:block;color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.12em;margin-bottom:6px}
-.dato b{font-size:clamp(15px,4.6vw,20px)}
+.dato b{font-size:22px}
+/* Con número ganador: acomodo de la pantalla de resultado */
+body.con-resultado .datos{display:grid;grid-template-columns:1fr 1fr;max-width:460px}
+body.con-resultado .dato,body.con-resultado .dato.premio{max-width:none}
+body.con-resultado .dato.fecha{grid-column:1/-1}
+body.con-resultado .dato b{font-size:clamp(15px,4.6vw,20px)}
 
 /* Resultado oficial */
 .resultado{display:none;width:100%;max-width:460px;margin-top:20px;padding:26px 18px 22px;text-align:center;border:1px solid rgba(255,210,26,.5);border-radius:28px;background:linear-gradient(180deg,#2b2316 0%,#14111a 100%);box-shadow:0 0 40px rgba(255,210,26,.12)}
@@ -98,10 +102,10 @@ var LEYENDA='Proyecto escolar de simulación de números aleatorios para anális
     var v=q.get(k);if(v){CONFIG[k]=v.slice(0,30);}
   });
   function dos(n){return n<10?'0'+n:''+n;}
-  function fechaDelDia(){
+  function fechaBase(){
     var d=new Date();
     if(d.getHours()<HORA_CAMBIO){d.setDate(d.getDate()-1);}
-    return d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    return d;
   }
   function horaTexto(h){
     var m=/^(\d{1,2}):(\d{2})/.exec(h);
@@ -109,20 +113,11 @@ var LEYENDA='Proyecto escolar de simulación de números aleatorios para anális
     var hh=parseInt(m[1],10),suf=hh>=12?'p. m.':'a. m.',h12=hh%12||12;
     return dos(h12)+':'+m[2]+':00 '+suf;
   }
-  function pintar(){
-    var f=CONFIG.fecha||fechaDelDia();
-    document.getElementById('vFecha').textContent=f;
-    document.getElementById('rFecha').textContent=f;
-  }
-  var hora=horaTexto(CONFIG.hora);
-  ['vHora','rHora'].forEach(function(id){document.getElementById(id).textContent=hora;});
-  ['vPremio','rPremio'].forEach(function(id){document.getElementById(id).textContent=CONFIG.premio;});
-  pintar();
-  setInterval(pintar,30000);   // revisa cada 30 s para cambiar solo al llegar la hora
 
-  // Número ganador
+  // Número ganador: si hay, se muestra la pantalla de resultado; si no, el bombo
   var digs=String(CONFIG.numero||'').replace(/\D/g,'').slice(0,DIGITOS);
-  if(digs.length){
+  var conRes=digs.length>0;
+  if(conRes){
     digs=digs.padStart(DIGITOS,'0');
     var cont=document.getElementById('vNumero');
     digs.split('').forEach(function(ch){
@@ -130,6 +125,19 @@ var LEYENDA='Proyecto escolar de simulación de números aleatorios para anális
     });
     document.body.classList.add('con-resultado');
   }
+
+  function pintar(){
+    var d=fechaBase();
+    var corta=dos(d.getDate())+'/'+dos(d.getMonth()+1)+'/'+d.getFullYear();
+    var larga=d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    document.getElementById('vFecha').textContent=CONFIG.fecha||(conRes?larga:corta);
+    document.getElementById('rFecha').textContent=CONFIG.fecha||larga;
+  }
+  var hora=conRes?horaTexto(CONFIG.hora):CONFIG.hora;
+  ['vHora','rHora'].forEach(function(id){document.getElementById(id).textContent=id==='rHora'?horaTexto(CONFIG.hora):hora;});
+  ['vPremio','rPremio'].forEach(function(id){document.getElementById(id).textContent=CONFIG.premio;});
+  pintar();
+  setInterval(pintar,30000);   // revisa cada 30 s para cambiar solo al llegar la hora
 
   document.getElementById('leyenda').innerHTML='<b>PROYECTO</b><br>'+LEYENDA.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 })();
