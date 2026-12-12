@@ -19,29 +19,65 @@ h1{margin:18px 0 22px;font-size:clamp(30px,7vw,48px);color:var(--gold-soft);text
 .bombo{position:relative;margin-top:28px;width:min(86vw,420px);aspect-ratio:1}
 canvas{width:100%;height:100%;display:block}
 .nota{margin-top:18px;color:var(--muted);font-size:13px;text-align:center;max-width:380px}
+
+/* Botón de bocina (arriba a la derecha) */
+.sonido{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--line);background:rgba(43,35,22,.92);color:var(--gold-soft);display:grid;place-items:center;cursor:pointer;z-index:10;-webkit-tap-highlight-color:transparent}
+.sonido svg{width:24px;height:24px}
+.sonido .ondas{display:none}
+.sonido .tacha{display:block}
+.sonido.activo .ondas{display:block}
+.sonido.activo .tacha{display:none}
+.sonido:not(.activo){color:#ff6b6b}
 </style>
 </head>
 <body>
+<button id="btnSonido" class="sonido" type="button" aria-label="Activar sonido" aria-pressed="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/>
+    <g class="ondas"><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></g>
+    <path class="tacha" d="M4 4l16 16"/>
+  </svg>
+</button>
 <div class="sim">SORTEO EXTRA EN VIVO</div>
 <h1>Gran Sorteo Extra</h1>
 <div class="datos">
-  <div class="dato"><small>FECHA SORTEO</small><b id="vFecha">04/12/2026</b></div>
+  <div class="dato"><small>FECHA SORTEO</small><b id="vFecha">--/--/----</b></div>
   <div class="dato"><small>HORA SORTEO</small><b id="vHora">16:00</b></div>
   <div class="dato premio"><small>PREMIO</small><b id="vPremio">1000</b></div>
 </div>
 <div class="bombo"><canvas id="c" aria-label="Bolitas girando dentro del bombo"></canvas></div>
 <p class="nota"></p>
 <script>
-// >>> CONFIGURA AQUÍ los datos del sorteo (o cámbialos desde el link: ?fecha=10/12/2026&hora=18:30&premio=5000)
-var CONFIG={fecha:'04/12/2026',hora:'16:00',premio:'1000'};
+// >>> CONFIGURA AQUÍ los datos del sorteo
+// La fecha se pone sola. HORA_CAMBIO = hora (0 a 23) a la que cambia al día nuevo (12 = mediodía, 0 = medianoche).
+var HORA_CAMBIO=12;
+var CONFIG={hora:'16:00',premio:'1000'};
 (function(){
   var q=new URLSearchParams(location.search);
   ['fecha','hora','premio'].forEach(function(k){
     var v=q.get(k);if(v){CONFIG[k]=v.slice(0,30);}
   });
-  document.getElementById('vFecha').textContent=CONFIG.fecha;
+  function dos(n){return n<10?'0'+n:''+n;}
+  function fechaDelDia(){
+    var d=new Date();
+    if(d.getHours()<HORA_CAMBIO){d.setDate(d.getDate()-1);}
+    return dos(d.getDate())+'/'+dos(d.getMonth()+1)+'/'+d.getFullYear();
+  }
+  function pintar(){
+    document.getElementById('vFecha').textContent=CONFIG.fecha||fechaDelDia();
+  }
   document.getElementById('vHora').textContent=CONFIG.hora;
   document.getElementById('vPremio').textContent=CONFIG.premio;
+  pintar();
+  setInterval(pintar,30000);   // revisa cada 30 s para cambiar solo al llegar la hora
+})();
+(function(){
+  var b=document.getElementById('btnSonido');
+  b.addEventListener('click',function(){
+    var on=b.classList.toggle('activo');
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.setAttribute('aria-label',on?'Silenciar sonido':'Activar sonido');
+  });
 })();
 </script>
 <script>
