@@ -39,9 +39,6 @@ body.con-resultado .bombo{display:none}
 .bombo{position:relative;margin-top:28px;width:min(86vw,420px);aspect-ratio:1}
 canvas{width:100%;height:100%;display:block}
 
-.leyenda{margin:26px 0 0;padding-top:14px;width:100%;max-width:460px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.5;text-align:center}
-.leyenda b{color:var(--gold);letter-spacing:.08em}
-
 /* Botón de bocina (arriba a la derecha) */
 .sonido{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:56px;height:56px;padding:0;border-radius:50%;border:0;background:rgba(62,52,22,.92);display:grid;place-items:center;cursor:pointer;z-index:10;-webkit-tap-highlight-color:transparent}
 .sonido svg{width:34px;height:34px}
@@ -85,8 +82,6 @@ canvas{width:100%;height:100%;display:block}
 
 <div class="bombo"><canvas id="c" aria-label="Bolitas girando dentro del bombo"></canvas></div>
 
-<p class="leyenda" id="leyenda"></p>
-
 <script>
 // ================================================================
 //  ZONA PARA EDITAR  -  cambia SOLO lo que está entre comillas ' '
@@ -108,7 +103,7 @@ canvas{width:100%;height:100%;display:block}
 //           Ejemplo: fecha:'viernes, 11 de diciembre de 2026'
 //
 var CONFIG={
-  numero:'45699',          // <-- NÚMERO GANADOR
+  numero:'',          // <-- NÚMERO GANADOR
   premio:'1000',      // <-- PREMIO
   hora:'16:00',       // <-- HORA DEL SORTEO
   fecha:''            // <-- FECHA (vacía = automática)
@@ -117,7 +112,6 @@ var CONFIG={
 // ---------------- Ajustes opcionales ----------------
 var HORA_CAMBIO=12;   // hora a la que la fecha automática cambia al día nuevo (12 = mediodía, 0 = medianoche)
 var DIGITOS=5;        // cuántas casillas tiene el número ganador
-var LEYENDA='';   // texto de abajo
 // ======================================================
 
 (function(){
@@ -163,7 +157,6 @@ var LEYENDA='';   // texto de abajo
   pintar();
   setInterval(pintar,30000);   // revisa cada 30 s para cambiar solo al llegar la hora
 
-  document.getElementById('leyenda').innerHTML='<b>PROYECTO</b><br>'+LEYENDA.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 })();
 </script>
 <script>
