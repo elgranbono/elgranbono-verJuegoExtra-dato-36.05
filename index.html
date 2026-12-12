@@ -39,24 +39,19 @@ body.con-resultado .bombo{display:none}
 .bombo{position:relative;margin-top:28px;width:min(86vw,420px);aspect-ratio:1}
 canvas{width:100%;height:100%;display:block}
 
-/* Botón de bocina (arriba a la derecha) */
-.sonido{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:56px;height:56px;padding:0;border-radius:50%;border:0;background:rgba(62,52,22,.92);display:grid;place-items:center;cursor:pointer;z-index:10;-webkit-tap-highlight-color:transparent}
+/* Botón de bocina (arriba a la derecha): sin animación, solo se pone más amarillo al presionarlo */
+.sonido{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:56px;height:56px;padding:0;border-radius:50%;border:0;background:rgba(62,52,22,.92);display:grid;place-items:center;cursor:pointer;z-index:10;-webkit-tap-highlight-color:transparent;transition:none}
+.sonido:active{background:rgba(122,100,18,.96)}
 .sonido svg{width:34px;height:34px}
 .sonido .aro{fill:#3b3b3d;stroke:#e5483b;stroke-width:2.4}
-.sonido .tacha{display:block}
-.sonido .ondas{display:none}
-.sonido.activo .aro{stroke:#6e6e72}
-.sonido.activo .tacha{display:none}
-.sonido.activo .ondas{display:block}
 </style>
 </head>
 <body>
-<button id="btnSonido" class="sonido" type="button" aria-label="Activar sonido" aria-pressed="false">
+<button id="btnSonido" class="sonido" type="button" aria-label="Sonido desactivado">
   <svg viewBox="0 0 32 32" aria-hidden="true">
     <circle class="aro" cx="16" cy="16" r="13"/>
     <path d="M9.5 13.4v5.2h3.3l4.4 3.5V9.9l-4.4 3.5H9.5z" fill="#f2f2f2"/>
-    <g class="ondas" fill="none" stroke="#f2f2f2" stroke-width="1.8" stroke-linecap="round"><path d="M20.2 12.8a4.6 4.6 0 0 1 0 6.4"/><path d="M22.6 10.4a8 8 0 0 1 0 11.2"/></g>
-    <path class="tacha" d="M7.6 7.6L24.4 24.4" stroke="#e5483b" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M7.6 7.6L24.4 24.4" stroke="#e5483b" stroke-width="2.4" stroke-linecap="round"/>
   </svg>
 </button>
 
@@ -157,16 +152,6 @@ var DIGITOS=5;        // cuántas casillas tiene el número ganador
   pintar();
   setInterval(pintar,30000);   // revisa cada 30 s para cambiar solo al llegar la hora
 
-})();
-</script>
-<script>
-(function(){
-  var b=document.getElementById('btnSonido');
-  b.addEventListener('click',function(){
-    var on=b.classList.toggle('activo');
-    b.setAttribute('aria-pressed',on?'true':'false');
-    b.setAttribute('aria-label',on?'Silenciar sonido':'Activar sonido');
-  });
 })();
 </script>
 <script>
