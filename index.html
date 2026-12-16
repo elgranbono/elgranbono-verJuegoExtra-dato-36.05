@@ -9,7 +9,8 @@
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1b1b33 0%,var(--bg) 60%);color:var(--text);font-family:"Roboto","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:20px 16px 32px}
-.sim{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,#ffd21a,#ffab00);color:#1a1500;font-weight:700;font-size:13px;letter-spacing:.06em;padding:8px 18px;border-radius:999px}
+/* AMARILLO: la etiqueta "SORTEO EXTRA EN VIVO" y el recuadro "RESULTADO OFICIAL" usan el mismo amarillo liso (#fed807). Cámbialo aquí si quieres otro tono. */
+.sim{display:inline-flex;align-items:center;gap:8px;background:#fed807;color:#1a1500;font-weight:700;font-size:13px;letter-spacing:.06em;padding:8px 18px;border-radius:999px}
 .sim::before{content:"";width:8px;height:8px;border-radius:50%;background:#3a2a00;opacity:.75}
 h1{margin:18px 0 22px;font-size:clamp(30px,7vw,48px);color:var(--gold-soft);text-align:center;text-shadow:0 0 28px rgba(255,210,26,.35)}
 
@@ -28,9 +29,10 @@ body.con-resultado .dato b{font-size:clamp(15px,4.6vw,20px)}
 .resultado{display:none;width:100%;max-width:460px;margin-top:20px;padding:26px 18px 22px;text-align:center;border:1px solid rgba(255,210,26,.5);border-radius:28px;background:linear-gradient(180deg,#2b2316 0%,#14111a 100%);box-shadow:0 0 40px rgba(255,210,26,.12)}
 body.con-resultado .resultado{display:block}
 body.con-resultado .bombo{display:none}
-.chip{display:inline-block;background:linear-gradient(90deg,#ffd21a,#ffab00);color:#1a1500;font-weight:700;font-size:13px;letter-spacing:.16em;padding:9px 22px;border-radius:999px}
+.chip{display:inline-block;background:#fed807;color:#1a1500;font-weight:700;font-size:13px;letter-spacing:.16em;padding:9px 22px;border-radius:999px}
+/* Casillas del número: el degradado termina en #ffd91a (amarillo, antes #ffc400 que se veía anaranjado) */
 .numero{display:flex;justify-content:center;gap:clamp(6px,2vw,12px);margin:26px 0 22px}
-.numero span{width:clamp(40px,13vw,58px);aspect-ratio:.78;display:grid;place-items:center;border-radius:12px;background:linear-gradient(180deg,#fffbe6 0%,#ffe066 55%,#ffc400 100%);color:#1a1500;font-weight:800;font-size:clamp(26px,8.5vw,40px);box-shadow:0 0 24px rgba(255,210,26,.45),0 6px 14px rgba(0,0,0,.4)}
+.numero span{width:clamp(40px,13vw,58px);aspect-ratio:.78;display:grid;place-items:center;border-radius:12px;background:linear-gradient(180deg,#fffbe6 0%,#ffe066 55%,#ffd91a 100%);color:#1a1500;font-weight:800;font-size:clamp(26px,8.5vw,40px);box-shadow:0 0 24px rgba(255,210,26,.45),0 6px 14px rgba(0,0,0,.4)}
 .resultado .etq{display:block;color:var(--muted);font-size:12px;letter-spacing:.08em;margin-bottom:4px}
 .resultado strong{color:var(--gold);font-size:clamp(15px,4.6vw,19px)}
 .meta2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
