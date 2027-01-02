@@ -92,7 +92,7 @@ canvas{width:100%;height:100%;display:block}
 //  numeroDia : el DÍA al que pertenece ese número, con formato dd/mm/aaaa.
 //           Cuando llega el cambio de día, el número se quita solo y vuelve la
 //           pantalla principal (el bombo). Si lo dejas vacío '', el número se
-//           queda hasta que tú lo borres.
+//           quita solo al pasar las HORAS_VISIBLE.
 //           Ejemplo: numero:'53655', numeroDia:'12/12/2026'
 //
 //  premio : AQUÍ SE CAMBIA EL PREMIO. Escribe lo que quieras que se vea.
@@ -126,6 +126,7 @@ var BASE_DATOS='';
 var HORA_CAMBIO=0;    // hora (0 a 23) a la que cambia al día nuevo: 0 = medianoche (12:00 a. m.), 12 = mediodía (12:00 p. m.)
 var DIGITOS=5;        // cuántas casillas tiene el número ganador
 var SEGUNDOS_REVISAR=10;   // cada cuántos segundos la página revisa si hay número nuevo
+var HORAS_VISIBLE=0.02;   // horas que se ve el número desde que subes el archivo
 // ======================================================
 
 (function(){
@@ -154,6 +155,7 @@ var SEGUNDOS_REVISAR=10;   // cada cuántos segundos la página revisa si hay n�
     var vigente=true;
     var md=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(CONFIG.numeroDia||'').trim());
     if(md){vigente=(+md[1]===d.getDate()&&+md[2]===d.getMonth()+1&&+md[3]===d.getFullYear());}
+    if(Date.now()-new Date(document.lastModified).getTime()>=HORAS_VISIBLE*3600*1000){vigente=false;}
     var digs=vigente?String(CONFIG.numero||'').replace(/\D/g,'').slice(0,DIGITOS):'';
     var conRes=digs.length>0;
     if(conRes){digs=digs.padStart(DIGITOS,'0');}
